@@ -109,25 +109,19 @@ nav a:hover { color: var(--ink); }
   position: relative; width: 100%; height: 100%; overflow: hidden;
   border-radius: calc(var(--len) * 0.06); background: #2a211d;
 }
-.splash {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 50%, #7a4a2c 0%, #3a2a22 42%, #241c19 78%);
-}
-.splash img {
-  width: 72%;
-  filter: drop-shadow(0 0 6px rgba(255, 226, 160, 0.9)) drop-shadow(0 0 22px rgba(251, 202, 71, 0.75));
-  opacity: var(--logo, 1);
-  animation: glow 2.6s ease-in-out infinite alternate;
-}
-@keyframes glow { from { opacity: calc(var(--logo, 1) * 0.8); } to { opacity: var(--logo, 1); } }
 /* Laid out sideways, so it reads upright once the phone has turned a quarter turn left. */
 .home {
-  position: absolute; left: 50%; top: 50%; opacity: 0;
+  position: absolute; left: 50%; top: 50%;
   width: calc(var(--len) * 0.968); height: calc(var(--len) * 0.453);
   transform: translate(-50%, -50%) rotate(90deg);
   background: linear-gradient(#fffaf3, #ffe9c9);
 }
-.lockup { display: block; width: 57%; margin: 7% auto 0; overflow: visible; }
+/* --k is 1 while the phone is upright and 0 once it has turned: the lockup sits centred
+   and counter-rotated so it stays upright the whole way round. */
+.lockup {
+  display: block; width: 57%; margin: 7% auto 0; overflow: visible;
+  transform: translateY(calc(var(--len) * 0.146 * var(--k, 1))) rotate(calc(-90deg * var(--k, 1))) scale(calc(1 - 0.3 * var(--k, 1)));
+}
 .lockup-cross { transform-box: fill-box; transform-origin: center; }
 
 .boba {
@@ -174,6 +168,12 @@ nav a:hover { color: var(--ink); }
   position: absolute; z-index: 2; left: 0; right: 0; margin: 0 auto; padding: 0 20px; opacity: 0;
 }
 .motion .phone { position: absolute; left: 50%; top: 50%; will-change: transform; }
+/* once the cross settles, an orange glow pulses behind the phone */
+.motion .phone.glow { animation: halo 1.3s ease-in-out infinite alternate; }
+@keyframes halo {
+  from { box-shadow: inset 0 0 0 2px #6b6f76, 0 30px 60px -24px rgba(51, 54, 59, 0.5), 0 0 0 0 rgba(255, 150, 60, 0); }
+  to { box-shadow: inset 0 0 0 2px #6b6f76, 0 30px 60px -24px rgba(51, 54, 59, 0.5), 0 0 calc(var(--len) * 0.14) calc(var(--len) * 0.03) rgba(255, 150, 60, 0.65); }
+}
 .motion .prompt {
   display: grid; justify-items: center; gap: 4px; position: absolute; left: 0; right: 0; bottom: 3.5vh;
   margin: 0; font-weight: 800; letter-spacing: 0.02em;
@@ -269,7 +269,7 @@ nav a:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button, .card { transition: none; }
-  .splash img, .prompt span { animation: none; }
+  .prompt span, .phone.glow { animation: none; }
   .card:hover, .card:nth-child(even):hover { transform: none; }
 }
 

@@ -7,7 +7,7 @@
   const $ = (s) => document.querySelector(s);
   const all = (s) => [...document.querySelectorAll(s)];
   const story = $('.story'), stage = $('.stage'), phone = $('.phone');
-  const headline = $('.headline'), prompt = $('.prompt'), splash = $('.splash'), home = $('.home'), splashLogo = $('.splash img');
+  const headline = $('.headline'), prompt = $('.prompt');
   const lockup = $('.lockup'), lockupAll = $('.lockup-all'), games = $('.lockup-games'), cross = $('.lockup-cross');
   const slot = $('.icon-slot'), icon = $('.app-icon'), facePhone = $('.face-phone'), faceIcon = $('.face-icon');
   const steps = all('.step'), bits = all('.confetti i'), confetti = $('.confetti');
@@ -76,19 +76,23 @@
     phone.style.opacity = 1 - seg(p, 0.5, 0.6);
 
     prompt.style.opacity = 1 - seg(p, 0.01, 0.06);
-    // the glowing logo goes out completely before the sideways one comes in
-    splashLogo.style.scale = 1 - seg(p, 0.08, 0.15) * 0.3;
-    splash.style.setProperty('--logo', 1 - seg(p, 0.08, 0.15));
-    splash.style.opacity = 1 - seg(p, 0.14, 0.22);
-    home.style.opacity = seg(p, 0.14, 0.2);
-    lockup.style.opacity = seg(p, 0.21, 0.28);
+    // the logo stays upright while the phone turns around it
+    lockup.style.setProperty('--k', 1 - turn);
 
-    // "YATTA+ GAMES" -> "YATTA GAMES+": the cross hops over the word to its end
-    const hop = seg(p, 0.29, 0.425);
+    // "YATTA+ GAMES" -> "YATTA GAMES+": the cross hops onto each letter of GAMES,
+    // settles at the end, then the glow behind the phone starts to pulse
+    const H0 = 0.27, H1 = 0.42, hop = seg(p, H0, H1);
     lockupAll.style.transform = `translateX(${mix(20, 0, hop)}px)`;
-    games.style.transform = `translateX(${mix(585, 555, hop)}px)`;
+    const gx = mix(585, 555, hop);
+    games.style.transform = `translateX(${gx}px)`;
+    // landing spots as cross offsets: where it starts, on top of G A M E S, its final place
+    const spots = [[0, 0], ...[30, 132, 242, 348, 450].map((c) => [gx + c - 521.5, -40]), [570, 0]];
+    const t = clamp((p - H0) / (H1 - H0)) * (spots.length - 1);
+    const i = Math.min(spots.length - 2, Math.floor(t)), f = seg(t - i, 0, 1);
+    const [ax, ay] = spots[i], [bx, by] = spots[i + 1];
     cross.style.transform =
-      `translate(${570 * hop}px, ${-58 * Math.sin(hop * Math.PI)}px) rotate(${hop * 360}deg)`;
+      `translate(${mix(ax, bx, f)}px, ${mix(ay, by, f) - Math.sin(f * Math.PI) * 34}px) rotate(${(i + f) * 90}deg)`;
+    phone.classList.toggle('glow', p > H1 && p < 0.6);
 
     const headIn = seg(p, 0.2, 0.3), headOut = seg(p, 0.45, 0.53);
     headline.style.opacity = headIn * (1 - headOut);
